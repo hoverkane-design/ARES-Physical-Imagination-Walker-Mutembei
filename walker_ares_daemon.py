@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Walker Mutembei (Model TK2301 / Serial 00TG20PD25330013) Unified ARES Daemon
+# Walker Mutembei Unified ARES Daemon
 # Grounded in Official UBTECH Walker TienKung SDK V2.0.7.x Specifications:
 # - Board 1 (192.168.41.1, Intel i7-1355U): /bodyctrl (400 Hz Arm / 1 kHz Leg EtherCAT),
 #   /rl_control, /hric/robot/float_base_rpyz_cmd (400 Hz RPYZ floating base attitude),
@@ -38,15 +38,15 @@ from walker_brain.social_and_solver import (
 )
 
 
-# Official TK2301 7-DoF Arm Torque Constants Kt (Nm/A) from SDK Section 3.5
+# Official 7-DoF Arm Torque Constants Kt (Nm/A) from SDK Section 3.5
 # Joints 11..17 (Left) and 21..27 (Right):
 # [ShoulderPitch, ShoulderRoll, ShoulderYaw, ElbowPitch, WristYaw, WristPitch, WristRoll]
-TK2301_ARM_KT_NM_PER_A = np.array([3.207, 3.370, 2.430, 2.430, 1.710, 2.160, 2.160], dtype=float)
-TK2301_ARM_RATED_TORQUE_NM = np.array([35.0, 20.0, 10.0, 10.0, 5.0, 3.0, 3.0], dtype=float)
-TK2301_ARM_PEAK_TORQUE_NM = np.array([91.0, 60.0, 30.0, 30.0, 15.0, 9.0, 9.0], dtype=float)
+WALKER_ARM_KT_NM_PER_A = np.array([3.207, 3.370, 2.430, 2.430, 1.710, 2.160, 2.160], dtype=float)
+WALKER_ARM_RATED_TORQUE_NM = np.array([35.0, 20.0, 10.0, 10.0, 5.0, 3.0, 3.0], dtype=float)
+WALKER_ARM_PEAK_TORQUE_NM = np.array([91.0, 60.0, 30.0, 30.0, 15.0, 9.0, 9.0], dtype=float)
 
-# Official TK2301 MotorStatus.error Fault Code Dictionary from SDK Sections 8.5 to 8.8
-TK2301_MOTOR_ERROR_CODES = {
+# Official MotorStatus.error Fault Code Dictionary from SDK Sections 8.5 to 8.8
+WALKER_MOTOR_ERROR_CODES = {
     0: "NOMINAL_OK",
     1: "MOTOR_OVER_TEMPERATURE",
     2: "OVER_CURRENT",
@@ -219,7 +219,7 @@ class WalkerEpisodicMemoryDB:
         self.conn.commit()
 
 
-# Unified ARES Intelligent Execution Layer + 12 Embodied Instincts for TK2301 Walker Mutembei
+# Unified ARES Intelligent Execution Layer + 12 Embodied Instincts for Walker Mutembei
 class WalkerMutembeiARESBrain:
     def __init__(self, db_path: str = ":memory:"):
         self.dims = BodyDimensions()
@@ -239,7 +239,7 @@ class WalkerMutembeiARESBrain:
         self.rl_q_table: Dict[Tuple[str, str], float] = {}
         self.internal_monologue_log: List[str] = []
 
-    # Subsystem 4.2: 400/500 Hz Execution Monitoring using exact TK2301 Torque Constants Kt (Nm/A),
+    # Subsystem 4.2: 400/500 Hz Execution Monitoring using exact Arm Torque Constants Kt (Nm/A),
     # 100 Hz SRI 6-Axis Wrist Sensor (/arm_6dof_right), Inspire Hand Encoders & Force Readback
     # (/inspire_hand/get_angle & /inspire_hand/get_force), and Official SDK Error Codes.
     def monitor_execution_state(
@@ -256,7 +256,7 @@ class WalkerMutembeiARESBrain:
         vis_shift = float(np.linalg.norm(snap.target_pelvis_xyz - expected_object_xyz))
 
         # Compute actual joint torques tau_act = Kt * current_A from SDK Section 3.5
-        measured_torques_nm = TK2301_ARM_KT_NM_PER_A * snap.arm_motor_currents_a
+        measured_torques_nm = WALKER_ARM_KT_NM_PER_A * snap.arm_motor_currents_a
         tau_residual_vec = measured_torques_nm - gravity_bias_torques_nm
         tau_residual_norm = float(np.linalg.norm(tau_residual_vec))
 
@@ -275,7 +275,7 @@ class WalkerMutembeiARESBrain:
 
         # Decode official SDK Section 8.7 MotorStatus.error codes (0, 1..8, 33072, 33073)
         decoded_faults = [
-            TK2301_MOTOR_ERROR_CODES.get(c, f"UNKNOWN_ERR_{c}")
+            WALKER_MOTOR_ERROR_CODES.get(c, f"UNKNOWN_ERR_{c}")
             for c in snap.arm_status_error_codes
             if c != 0
         ]
@@ -485,8 +485,8 @@ class WalkerMutembeiARESBrain:
 def run_self_test() -> None:
     brain = WalkerMutembeiARESBrain()
     gravity_bias = np.array([12.0, 8.0, 3.0, 6.0, 1.0, 1.5, 1.0], dtype=float)
-    nominal_currents = gravity_bias / TK2301_ARM_KT_NM_PER_A
-    collision_currents = (gravity_bias + np.array([35.0, 25.0, 10.0, 18.0, 0.0, 0.0, 0.0])) / TK2301_ARM_KT_NM_PER_A
+    nominal_currents = gravity_bias / WALKER_ARM_KT_NM_PER_A
+    collision_currents = (gravity_bias + np.array([35.0, 25.0, 10.0, 18.0, 0.0, 0.0, 0.0])) / WALKER_ARM_KT_NM_PER_A
 
     scenarios = [
         ("S1_DISPLACED_FAR", np.array([0.48, -0.18, 0.04]), np.array([0.0, 0.0, 0.0]), False, 5.0, nominal_currents, [0]*7),
@@ -495,7 +495,7 @@ def run_self_test() -> None:
         ("S4_OBSTACLE_BLOCK", np.array([0.38, -0.16, 0.12]), np.array([0.0, 0.0, 0.0]), True, 5.0, collision_currents, [0]*7),
         ("S5_HEAVY_2.4KG_LOAD", np.array([0.38, -0.15, 0.10]), np.array([0.0, 0.0, 0.0]), False, 23.5, nominal_currents, [0]*7),
     ]
-    print("Running TK2301 Walker Mutembei (V2.0.7.x SDK) ARES + 12 Instincts Self-Test:")
+    print("Running Walker Mutembei (V2.0.7.x SDK) ARES + 12 Instincts Self-Test:")
     for sc_id, pos, rpy, obs, fz_n, cur_a, err_codes in scenarios:
         snap = WalkerSensorySnapshot(
             object_class="bottle_or_crate",

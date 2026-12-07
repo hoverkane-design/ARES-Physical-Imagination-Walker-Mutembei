@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Walker TienKung 2.0 Pro (SN: 00TG20PD25330013) — 12 Intuitive Embodied Instincts Verification & MuJoCo Runner
+Walker Mutembei — 12 Intuitive Embodied Instincts Verification & MuJoCo Runner
 =============================================================================================================
 Loads the factory `tiangong2pro_torq.xml` model and verifies all 12 Human-Like Intuitive Instincts across
 Modules 1, 2, and 3 (`body_schema.py`, `active_perception.py`, `social_and_solver.py`).
@@ -98,7 +98,7 @@ def run_all_12_instincts_audit():
     problem_solver = AutonomousProblemSolver()
 
     print("=" * 100)
-    print("  WALKER TIENKUNG 2.0 PRO (SN: 00TG20PD25330013) — 12 INTUITIVE EMBODIED INSTINCTS VERIFICATION")
+    print("  WALKER MUTEMBEI — 12 INTUITIVE EMBODIED INSTINCTS VERIFICATION")
     print("=" * 100)
 
     # 1. Instinct #1: Narrow-Gap Body Schema (0.75m Wide vs. 0.56m Tight vs. 0.38m Sideways Squeeze)

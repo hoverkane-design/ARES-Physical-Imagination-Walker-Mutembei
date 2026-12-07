@@ -1,9 +1,9 @@
 # ARES: Autonomous Robotic Execution and Skill-Adaptation Architecture
-### Counterfactual Physical Imagination, 500 Hz Proprioceptive Torque-Residual Diagnosis, and 12 Human-Like Embodied Instincts on UBTECH Walker TienKung (`TK2301` / Walker Mutembei `00TG20PD25330013`)
+### Counterfactual Physical Imagination, 500 Hz Proprioceptive Torque-Residual Diagnosis, and 12 Human-Like Embodied Instincts on Bipedal Humanoid Robotics (Walker Mutembei)
 
 **Author:** Alex Kagwanja  
 **Institution:** School of Computing and Informatics, Mount Kenya University (MKU, Thika Main Campus)  
-**Target Hardware Platform:** UBTECH Walker TienKung / Tiangong 2 Pro (`Model TK2301`, Serial No. `00TG20PD25330013` — *Walker Mutembei*)  
+**Target Hardware Platform:** Full-Size Bipedal Humanoid Robot Platform (*Walker Mutembei*)  
 **Official UBTECH Ecosystem Integration:**
 * [UBTECH-Robot/Thinker-WM](https://github.com/UBTECH-Robot/Thinker-WM) — Unified Multimodal World Model (`arXiv:2610.18447`)
 * [UBTECH-Robot/Thinker](https://github.com/UBTECH-Robot/Thinker) — Vision-Language Foundation Model for Embodied Intelligence (`arXiv:2601.21199`)
@@ -21,15 +21,15 @@
 
 Conventional robotic manipulation pipelines (such as open-loop `time.sleep()` action scripts in `walker_action_daemon.py`) execute predefined sequences of joint trajectories without verifying whether physical outcomes match expected states. Conversely, purely visual end-to-end Vision-Language-Action (VLA) models and high-level world models (such as **UBTECH's Thinker-4B** and **Thinker-WM**) excel at visual-semantic planning and RGB-D action generation, but require a **real-time 400–500 Hz proprioceptive execution monitor, physical contact/stability verifier, and hardware fault recovery bridge** between high-level visual predictions and low-level EtherCAT motor drivers (`/bodyctrl` and `/rl_control`).
 
-**ARES (Autonomous Robotic Execution and Skill-Adaptation)** provides that missing middle execution layer. Deployed across the 3-board heterogeneous compute topology of **Walker Mutembei (`00TG20PD25330013`)**, ARES unites **six principal subsystems** with **twelve human-like embodied somatic and perceptual instincts (`walker_brain`)**:
+**ARES (Autonomous Robotic Execution and Skill-Adaptation)** provides that missing middle execution layer. Deployed across the 3-board heterogeneous compute topology of **Walker Mutembei**, ARES unites **six principal subsystems** with **twelve human-like embodied somatic and perceptual instincts (`walker_brain`)**:
 
 ![Figure 4: ARES 6-Subsystem Hybrid Tri-Layer Architecture](figures/fig4_ares_6subsystem_architecture.png)
 
 ---
 
-## 2. Target Hardware Architecture: Walker Mutembei (`00TG20PD25330013`)
+## 2. Target Hardware Architecture: Walker Mutembei
 
-Walker Mutembei is a 1.63 m, 45 kg **UBTECH Walker TienKung (`TK2301` / Tiangong 2 Pro)** full-size bipedal humanoid robot running **Ubuntu 22.04 LTS + ROS 2 Humble (`ROS_DOMAIN_ID=0`)** across three onboard computers linked via an internal gigabit switch (`192.168.41.0/24`):
+Walker Mutembei is a 1.63 m, 45 kg full-size bipedal humanoid robot running **Ubuntu 22.04 LTS + ROS 2 Humble (`ROS_DOMAIN_ID=0`)** across three onboard computers linked via an internal gigabit switch (`192.168.41.0/24`):
 
 | Compute Node | IP Address | Processor & Compute | Subsystems & Official SDK V2.0.7.x ROS 2 Topics |
 | :--- | :---: | :--- | :--- |
@@ -45,7 +45,7 @@ Walker Mutembei is a 1.63 m, 45 kg **UBTECH Walker TienKung (`TK2301` / Tiangong
 Fuses RGB-D point clouds from `/ob_camera_head` and `/ob_camera_waist`, 3D LiDAR occupancy from `/livox/lidar`, 100 Hz 6-axis wrist wrenches (`/arm_6dof_left`, `/arm_6dof_right`), 6-DoF Inspire-Robots hand encoder and force feedback (`/inspire_hand/state/{left,right}_hand`), and 400 Hz motor telemetry (`MotorStatusMsg`: current $I_j$, temperature $T_j$, and error code `error`).
 
 ### 3.2 400/500 Hz Execution Monitoring via Proprioceptive Torque-Residual Inference
-Using the official `TK2301` 7-DoF arm torque constants $K_t$ ($\text{N}\cdot\text{m/A}$) from SDK Section 3.5:
+Using the official 7-DoF arm torque constants $K_t$ ($\text{N}\cdot\text{m/A}$) from SDK Section 3.5:
 
 $$K_t = \begin{bmatrix} 3.207 & 3.370 & 2.430 & 2.430 & 1.710 & 2.160 & 2.160 \end{bmatrix}^T \;\text{N}\cdot\text{m/A}$$
 
@@ -126,7 +126,7 @@ python walker_ares_daemon.py
 ```
 **Expected Output:**
 ```text
-Running TK2301 Walker Mutembei (V2.0.7.x SDK) ARES + 12 Instincts Self-Test:
+Running Walker Mutembei (V2.0.7.x SDK) ARES + 12 Instincts Self-Test:
   [S1_DISPLACED_FAR] Diagnosed: ENVIRONMENTAL_CHANGE (conf=0.91) -> Selected: FLOAT_BASE_RPYZ_WAIST_COUNTERBALANCE_ADAPT | FloatBaseRPYZ=[0.0, 0.04, -0.35, 0.85] (CoP=272mm, Score=86.6)
   [S2_ROTATED_75DEG] Diagnosed: POSITIONING_ERROR (conf=0.89) -> Selected: FLOAT_BASE_RPYZ_WAIST_COUNTERBALANCE_ADAPT | FloatBaseRPYZ=[0.0, 0.04, -0.39, 0.89] (CoP=297mm, Score=92.8)
   [S3_GRASP_SLIP] Diagnosed: GRASPING_FAILURE (conf=0.93) -> Selected: FLOAT_BASE_RPYZ_WAIST_COUNTERBALANCE_ADAPT | FloatBaseRPYZ=[0.0, 0.04, -0.39, 0.89] (CoP=301mm, Score=96.0)
